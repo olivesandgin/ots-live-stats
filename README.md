@@ -1,6 +1,6 @@
 # OTS live account statistics
 
-The OTS homepage reads the four public account figures from [live.json](https://raw.githubusercontent.com/olivesandgin/ots-live-stats/main/public/live.json). They come from the [Orthogonal Trading System signal on MQL5](https://www.mql5.com/en/signals/2397535).
+The OTS homepage reads live account statistics and monitored equity history from [live.json](https://raw.githubusercontent.com/olivesandgin/ots-live-stats/main/public/live.json). They come from the [Orthogonal Trading System signal on MQL5](https://www.mql5.com/en/signals/2397535). The homepage embeds the contents of [live-account.html](public/live-account.html) in its live results frame.
 
 | Field | Meaning |
 | --- | --- |
@@ -8,6 +8,8 @@ The OTS homepage reads the four public account figures from [live.json](https://
 | `equityDrawdownPct` | MQL5 drawdown “By Equity”, in percent |
 | `trades` | Trades reported by MQL5 |
 | `profitFactor` | Profit factor reported by MQL5 |
+| `weeksActive` | Account-history weeks as reported by MQL5 |
+| `equityUsd` | Ordered pairs of Unix seconds and observed equity in USD, including open P/L. The first timestamp marks the beginning of available monitored equity. Multiple observations at one timestamp retain source order. |
 | `refreshedAt` | UTC time when the publisher successfully retrieved and validated all four figures |
 | `sourceUrl` | The public MQL5 signal used for that reading |
 
