@@ -1,0 +1,215 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;color:#202622;font:14px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif}
+[hidden]{display:none!important}
+p,dl,dd,h3{margin:0}
+a{color:#23664e;text-underline-offset:4px;font-weight:650}
+a:focus-visible{outline:3px solid #476d0e;outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid #c9cdc1;border-radius:2px;gap:1px;background:#c9cdc1;overflow:hidden}
+.stats>div{background:#fffef9;padding:clamp(14px,2.5vw,30px);min-width:0}
+dt{display:flex;align-items:center;gap:8px;color:#505950;line-height:1.35}
+dt svg{flex-shrink:0;color:#23664e}
+dd{margin-top:8px;font-weight:700;letter-spacing:-.055em;font-size:clamp(27px,4vw,48px);font-variant-numeric:tabular-nums;line-height:1.15}
+.credit{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-top:12px;color:#505950}
+.widget-card{display:grid;gap:12px;min-width:0;background:#fffef9;border:1px solid #c9cdc1;border-radius:2px;padding:clamp(16px,2.5vw,28px)}
+.widget-card h3{font-size:19px;font-weight:700;letter-spacing:-.035em}
+.widget-card p,#status{color:#505950}
+.widget-card img{display:block;width:100%;max-width:690px;height:auto}
+.widget-card a{justify-self:start}
+#status{margin-bottom:10px}
+@media(max-width:810px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639px){.widget-card img{width:min(100%,200px);margin-inline:auto}.credit{align-items:start;flex-direction:column}}
+@media(max-width:290px){.stats>div{padding:10px}dt{font-size:12px;gap:4px}dt svg{width:14px}dd{font-size:23px}}
+@media(max-width:810px){.stats .age{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding-block:10px}.age dd{margin:0}}
+.curve{margin:22px 0 0;padding:clamp(12px,2vw,24px);border:1px solid #c9cdc1;background:#fffef9}
+.curve header{display:flex;justify-content:space-between;align-items:start;gap:8px 18px;flex-wrap:wrap}
+.curve h2{margin:0;font-size:clamp(20px,3vw,30px);letter-spacing:-.04em}
+.curve p,.curve output{color:#505950}.curve output{display:block;font-variant-numeric:tabular-nums}
+.curve svg{width:100%;height:clamp(175px,25vw,245px);display:block;margin-top:12px;touch-action:pan-y}
+.curve svg:focus-visible{outline:2px solid #23664e;outline-offset:3px}
+.curve text{fill:#505950;font:12px Arial,sans-serif}
+</style></head><body><main id="content">
+    <p id="status" role="status">Loading MQL5 account statistics…</p>
+    <div id="account" hidden><dl class="stats"><div><dt><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="feather feather-activity" aria-hidden="true" focusable="false"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>Account growth</dt><dd id="growthPct">—</dd></div><div><dt><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bar-chart" aria-hidden="true" focusable="false"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>Equity drawdown</dt><dd id="equityDrawdownPct">—</dd></div><div><dt><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="feather feather-list" aria-hidden="true" focusable="false"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>Closed trades</dt><dd id="trades">—</dd></div><div><dt><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="feather feather-bar-chart-2" aria-hidden="true" focusable="false"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>Profit factor</dt><dd id="profitFactor">—</dd></div><div class="age"><dt><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 11h18"/></svg>Weeks active</dt><dd id="weeksActive">—</dd></div></dl>
+      <figure class="curve" id="curve" hidden>
+        <header><div><h2>Live account equity</h2><p id="coverage"></p></div><output id="reading"></output></header>
+        <svg id="equity-chart" role="img" aria-label="Recorded live account equity in US dollars. Use the left and right arrow keys to inspect observations." tabindex="0"></svg>
+      </figure>
+      <div class="credit"><span>MQL5 · Daily at 06:00 Malta time · Last refreshed <time id="stamp"></time></span><a href="https://www.mql5.com/en/signals/2397535" target="_blank" rel="noopener">View MQL5 signal</a></div>
+      <p id="age-note" hidden>Showing the last verified figures while the feed catches up.</p>
+    </div>
+    <div id="widget" class="widget-card" hidden>
+      <div><h3>Myfxbook account statistics</h3><p>Myfxbook shows when the account last updated, in GMT.</p></div>
+      <img id="widget-image" hidden alt="OTS account gain, drawdown, daily and monthly returns, and the last account update. Full figures are available in the Myfxbook report.">
+      <p id="widget-error" hidden>Account statistics could not be loaded. Open the report for the latest figures.</p>
+      <a href="https://www.myfxbook.com/members/olivesandgin/orthogonal-trading-system/12269019" target="_blank" rel="noopener">View Myfxbook report</a>
+    </div>
+    <noscript><style>#status,#widget{display:none}</style><a href="https://www.myfxbook.com/members/olivesandgin/orthogonal-trading-system/12269019" target="_blank" rel="noopener">View OTS results and the latest update on Myfxbook</a></noscript>
+    </main><script>(function watchAccount(config) {
+  const byId = id => document.getElementById(id);
+  const refreshPeriod = 10 * 60 * 1000;
+  const phone = matchMedia("(max-width: 639px)");
+  const widget = byId("widget");
+  const widgetImage = byId("widget-image");
+  const widgetError = byId("widget-error");
+  const cards = byId("account");
+  const status = byId("status");
+  const dateFormat = new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC",
+  });
+  const decimal = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  let fetching = false;
+  let lastAttempt = -Infinity;
+
+  const chart = byId("equity-chart");
+  const shortDate = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
+  const money = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+  let samples = [], selected = 0, selectPoint, selectTime;
+
+  function drawEquity() {
+    if (!samples.length || !chart.clientWidth) return;
+    const w = chart.clientWidth, h = chart.clientHeight;
+    const left = 55, right = w - 9, top = 12, bottom = h - 26;
+    const first = samples[0][0], last = samples.at(-1)[0];
+    let min = Infinity, max = -Infinity;
+    for (const [,value] of samples) { min = Math.min(min,value); max = Math.max(max,value); }
+    const rough = Math.max(max-min,1)/4, power = 10 ** Math.floor(Math.log10(rough));
+    const step = ([1,2,2.5,5,10].find(n => n*power >= rough) || 10)*power;
+    const low = Math.floor(min/step)*step, high = Math.max(low+step,Math.ceil(max/step)*step);
+    const x = t => left+(right-left)*(t-first)/(last-first);
+    const y = v => bottom-(bottom-top)*(v-low)/(high-low);
+    chart.replaceChildren();
+    function element(tag, attributes, label) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg",tag);
+      for (const [k,v] of Object.entries(attributes)) el.setAttribute(k,v);
+      if(label) el.textContent = label;
+      chart.append(el); return el;
+    }
+    for(let i=0;i<=Math.round((high-low)/step);i++) {
+      const value=low+i*step, pos=y(value);
+      element("line",{x1:left,x2:right,y1:pos,y2:pos,stroke:"#dce1d7","stroke-dasharray":"4 4"});
+      element("text",{x:left-6,y:pos+4,"text-anchor":"end"},value.toLocaleString("en-US"));
+    }
+    const dates = w < 480 ? [0,1] : [0,.5,1];
+    for(const f of dates) {
+      const t=first+(last-first)*f;
+      element("text",{x:x(t),y:h-4,"text-anchor": f===0?"start":f===1?"end":"middle"},shortDate.format(t*1000));
+    }
+    const line = samples.map(([t,v],i)=>(i?"L":"M")+x(t).toFixed(2)+" "+y(v).toFixed(2)).join("");
+    element("path",{d:line+"L"+right+" "+bottom+"H"+left+"Z",fill:"#23664e",opacity:".08"});
+    element("path",{d:line,fill:"none",stroke:"#23664e","stroke-width":2,"stroke-linejoin":"round"});
+    const cursor=element("circle",{r:4.5,fill:"#23664e",stroke:"#fffef9","stroke-width":2});
+    selectPoint = i => {
+      selected=Math.max(0,Math.min(samples.length-1,i));
+      const [t,v]=samples[selected];
+      cursor.setAttribute("cx",x(t));cursor.setAttribute("cy",y(v));
+      byId("reading").textContent=money.format(v)+" · "+dateFormat.format(t*1000)+" UTC";
+    };
+    selectTime = px => {
+      const t=first+(last-first)*(px-left)/(right-left);
+      let a=0,b=samples.length-1;
+      while(a<b){const m=Math.floor((a+b)/2);if(samples[m][0]<t)a=m+1;else b=m;}
+      selectPoint(a && t-samples[a-1][0]<samples[a][0]-t ? a-1:a);
+    };
+    selectPoint(selected);
+  }
+  chart.addEventListener("pointermove",e=>selectTime?.(e.clientX-chart.getBoundingClientRect().left));
+  chart.addEventListener("pointerdown",e=>selectTime?.(e.clientX-chart.getBoundingClientRect().left));
+  chart.addEventListener("pointerleave",()=>selectPoint?.(samples.length-1));
+  chart.addEventListener("keydown",e=>{
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+      e.preventDefault();selectPoint?.(selected+(e.key==="ArrowLeft"?-1:1));
+    }
+  });
+  if ("ResizeObserver" in window) new ResizeObserver(drawEquity).observe(chart);
+
+  function showWidget() {
+    cards.hidden = true;
+    widget.hidden = false;
+    const type = phone.matches ? 4 : 3;
+    const bucket = Math.floor(Date.now() / refreshPeriod);
+    const src = config.widgetUrl + "&type=" + type + "&refresh=" + bucket;
+    if (src !== widgetImage.getAttribute("src")) {
+      widgetImage.hidden = false;
+      widgetError.hidden = true;
+      widgetImage.src = src;
+    }
+  }
+
+  function validRecord(r) {
+    if (!r || r.sourceUrl !== config.mql5Url || typeof r.refreshedAt !== "string") return false;
+    const timestamp = Date.parse(r.refreshedAt);
+    return Number.isFinite(r.growthPct) && Number.isFinite(r.equityDrawdownPct) && r.equityDrawdownPct >= 0
+      && Number.isSafeInteger(r.trades) && r.trades >= 0 && Number.isFinite(r.profitFactor) && r.profitFactor >= 0
+      && /(?:Z|[+-]\d{2}:\d{2})$/i.test(r.refreshedAt) && Number.isFinite(timestamp) && timestamp <= Date.now() + 300000;
+  }
+
+  async function refresh() {
+    if (document.hidden || fetching || Date.now() - lastAttempt < refreshPeriod) return;
+    lastAttempt = Date.now();
+    if (!config.feedUrl) {
+      showWidget();
+      return;
+    }
+    fetching = true;
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(config.feedUrl, { cache: "no-store", credentials: "omit", signal: controller.signal });
+      if (!response.ok) throw new Error("Feed unavailable");
+      const record = await response.json();
+      if (!validRecord(record)) throw new Error("Incomplete feed");
+      byId("growthPct").textContent = (record.growthPct > 0 ? "+" : "") + decimal.format(record.growthPct) + "%";
+      byId("equityDrawdownPct").textContent = decimal.format(record.equityDrawdownPct) + "%";
+      byId("trades").textContent = record.trades.toLocaleString("en-GB");
+      byId("profitFactor").textContent = decimal.format(record.profitFactor);
+      const stamp = byId("stamp");
+      stamp.dateTime = record.refreshedAt;
+      stamp.textContent = dateFormat.format(new Date(record.refreshedAt)) + " UTC";
+      const cached = Date.now() - Date.parse(record.refreshedAt) > 26 * 60 * 60 * 1000;
+      byId("age-note").hidden = !cached;
+      widget.hidden = true;
+      cards.hidden = false;
+      byId("weeksActive").textContent=Number.isSafeInteger(record.weeksActive)?record.weeksActive:"—";
+      if(Array.isArray(record.equityUsd) && record.equityUsd.length>=2 &&
+         record.equityUsd.every(p=>Array.isArray(p)&&Number.isSafeInteger(p[0])&&Number.isFinite(p[1]))) {
+        samples=record.equityUsd;
+        selected=samples.length-1;
+        byId("coverage").textContent="USD · "+shortDate.format(samples[0][0]*1000)+" – "+shortDate.format(samples.at(-1)[0]*1000);
+        byId("curve").hidden=false;
+        drawEquity();
+      }
+      status.hidden = true;
+    } catch {
+      if (!cards.hidden) {
+        byId("age-note").hidden = false;
+        return;
+      }
+      status.textContent = "The MQL5 feed is unavailable. Myfxbook’s account report is shown below.";
+      status.hidden = false;
+      showWidget();
+    } finally {
+      clearTimeout(deadline);
+      fetching = false;
+    }
+  }
+
+  widgetImage.addEventListener("error", () => {
+    widgetImage.hidden = true;
+    widgetError.hidden = false;
+  });
+  phone.addEventListener("change", () => { if (!widget.hidden) showWidget(); });
+  document.addEventListener("visibilitychange", refresh);
+  window.addEventListener("pageshow", refresh);
+  setInterval(refresh, refreshPeriod);
+  // Same-origin Framer embeds fit the card precisely. The outer CSS also reserves
+  // space on hosts that sandbox their srcdoc frames with an opaque origin.
+  function fit() {
+    try {
+      if (window.frameElement) window.frameElement.style.height = Math.ceil(byId("content").getBoundingClientRect().height + 2) + "px";
+    } catch {}
+  }
+  if ("ResizeObserver" in window) new ResizeObserver(fit).observe(byId("content"));
+  refresh();
+  fit();
+})({"feedUrl":"https://raw.githubusercontent.com/olivesandgin/ots-live-stats/main/public/live.json","widgetUrl":"https://widget.myfxbook.com/widget/widget.png?accountOid=12269019","mql5Url":"https://www.mql5.com/en/signals/2397535"})</script></body></html>
