@@ -34,6 +34,7 @@ dd{margin-top:8px;font-weight:700;letter-spacing:-.055em;font-size:clamp(27px,4v
       <figure class="curve" id="curve" hidden>
         <header><div><h2>Live account equity</h2><p id="coverage"></p></div><output id="reading"></output></header>
         <svg id="equity-chart" role="img" aria-label="Recorded live account equity in US dollars. Use the left and right arrow keys to inspect observations." tabindex="0"></svg>
+        <figcaption id="equity-sources" hidden>Daily equity from <a href="https://www.myfxbook.com/members/olivesandgin/orthogonal-trading-system/12269019" target="_blank" rel="noopener">Myfxbook</a> through <span id="daily-end"></span>. MQL5 intraday equity follows.</figcaption>
       </figure>
       <div class="credit"><span>MQL5 · Daily at 06:00 Malta time · Last refreshed <time id="stamp"></time></span><a href="https://www.mql5.com/en/signals/2397535" target="_blank" rel="noopener">View MQL5 signal</a></div>
       <p id="age-note" hidden>Showing the last verified figures while the feed catches up.</p>
@@ -64,7 +65,7 @@ dd{margin-top:8px;font-weight:700;letter-spacing:-.055em;font-size:clamp(27px,4v
   const chart = byId("equity-chart");
   const shortDate = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
   const money = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
-  let samples = [], selected = 0, selectPoint, selectTime;
+  let samples = [], selected = 0, dailyCount = 0, selectPoint, selectTime;
 
   function drawEquity() {
     if (!samples.length || !chart.clientWidth) return;
@@ -103,7 +104,8 @@ dd{margin-top:8px;font-weight:700;letter-spacing:-.055em;font-size:clamp(27px,4v
       selected=Math.max(0,Math.min(samples.length-1,i));
       const [t,v]=samples[selected];
       cursor.setAttribute("cx",x(t));cursor.setAttribute("cy",y(v));
-      byId("reading").textContent=money.format(v)+" · "+dateFormat.format(t*1000)+" UTC";
+      const observed = selected < dailyCount ? shortDate.format(t*1000)+" · Daily equity" : dateFormat.format(t*1000)+" UTC";
+      byId("reading").textContent=money.format(v)+" · "+observed;
     };
     selectTime = px => {
       const t=first+(last-first)*(px-left)/(right-left);
@@ -174,6 +176,9 @@ dd{margin-top:8px;font-weight:700;letter-spacing:-.055em;font-size:clamp(27px,4v
       if(Array.isArray(record.equityUsd) && record.equityUsd.length>=2 &&
          record.equityUsd.every(p=>Array.isArray(p)&&Number.isSafeInteger(p[0])&&Number.isFinite(p[1]))) {
         samples=record.equityUsd;
+        dailyCount=Number.isInteger(record.myfxbookDailyPoints) && record.myfxbookDailyPoints <= samples.length ? Math.max(0,record.myfxbookDailyPoints) : 0;
+        byId("equity-sources").hidden=!dailyCount;
+        if(dailyCount) byId("daily-end").textContent=shortDate.format(samples[dailyCount-1][0]*1000);
         selected=samples.length-1;
         byId("coverage").textContent="USD · "+shortDate.format(samples[0][0]*1000)+" – "+shortDate.format(samples.at(-1)[0]*1000);
         byId("curve").hidden=false;

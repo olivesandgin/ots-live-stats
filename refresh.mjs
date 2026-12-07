@@ -1,4 +1,4 @@
-import { mkdir, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseSignal } from "./parse-signal.mjs";
@@ -16,7 +16,15 @@ export async function refreshAccount(output = destination, request = fetch) {
     throw new Error("MQL5 did not return its public HTML report (HTTP " + response.status + ")");
   }
   const metrics = parseSignal(await response.text());
-  const record = { ...metrics, refreshedAt: new Date().toISOString(), sourceUrl: source };
+  const inception = JSON.parse(await readFile(new URL("./myfxbook-inception.json", import.meta.url), "utf8"));
+  const firstMql5Day = new Date(metrics.equityUsd[0][0] * 1000).toISOString().slice(0, 10);
+  const daily = inception.daily.filter(([date]) => date < firstMql5Day)
+    .map(([date, equity]) => [Date.parse(date + "T00:00:00Z") / 1000, equity]);
+  const record = {
+    ...metrics, equityUsd: [...daily, ...metrics.equityUsd],
+    myfxbookDailyPoints: daily.length,
+    refreshedAt: new Date().toISOString(), sourceUrl: source,
+  };
   const temp = output + "." + process.pid + ".tmp";
   await mkdir(dirname(output), { recursive: true });
   await writeFile(temp, JSON.stringify(record, null, 2) + "\n", { flag: "wx" });
