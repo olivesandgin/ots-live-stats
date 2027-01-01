@@ -1,9 +1,9 @@
 {
-  "growthPct": 30.12,
+  "growthPct": 30.46,
   "equityDrawdownPct": 5.83,
-  "trades": 240,
+  "trades": 243,
   "profitFactor": 1.24,
-  "weeksActive": 11,
+  "weeksActive": 12,
   "equityUsd": [
     [
       1791936000,
@@ -1238,11 +1238,23 @@
       1300.34
     ],
     [
-      1798707628,
-      1301.22
+      1798729248,
+      1301.1
+    ],
+    [
+      1798731097,
+      1300.32
+    ],
+    [
+      1798734714,
+      1306.1
+    ],
+    [
+      1798753526,
+      1304.62
     ]
   ],
   "myfxbookDailyPoints": 10,
-  "refreshedAt": "2026-12-31T12:48:02.563Z",
+  "refreshedAt": "2027-01-01T13:19:05.484Z",
   "sourceUrl": "https://www.mql5.com/en/signals/2397535"
 }
